@@ -23,6 +23,7 @@
   "files": [
     "src/*.ts",
     "skills/grill-me/SKILL.md",
+    "skills/plan/SKILL.md",
     "CHANGELOG.md"
   ],
   "pi": {
@@ -30,7 +31,8 @@
       "./src/index.ts"
     ],
     "skills": [
-      "./skills/grill-me"
+      "./skills/grill-me",
+      "./skills/plan"
     ]
   },
   "publishConfig": {

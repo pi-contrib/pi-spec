@@ -1,6 +1,6 @@
 # Pi Spec
 
-> Pre-implementation design interviews and structured questions for [Pi](https://pi.dev): `/skill:grill-me` sharpens any loose idea in frontier rounds, powered by a general-purpose `request_user_input` tool built on [pi-contrib/pi-tui](https://github.com/pi-contrib/pi-tui).
+> Pre-implementation design interviews, planning, and structured questions for [Pi](https://pi.dev): `/skill:grill-me` sharpens any loose idea in frontier rounds and `/skill:plan` turns a settled goal into a read-only implementation plan, both powered by a general-purpose `request_user_input` tool built on [pi-contrib/pi-tui](https://github.com/pi-contrib/pi-tui).
 
 [![CI](https://github.com/pi-contrib/pi-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/pi-contrib/pi-spec/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/pi-contrib/pi-spec)](https://github.com/pi-contrib/pi-spec/releases/latest)
@@ -8,11 +8,12 @@
 
 ## How it works
 
-Pi Spec ships two pieces together in one package:
+Pi Spec ships these pieces together in one package:
 
 - **`/skill:grill-me` (`skills/grill-me/SKILL.md`)** — A stateless, user-invoked (`disable-model-invocation: true`) interview skill that works on any subject (software architecture, product direction, writing, or business decisions) and needs no repository to run. When a workspace is relevant, the model looks up facts itself instead of asking you. It maps open decisions as a design tree and asks in **frontier rounds** — every currently-unblocked independent decision at once, never asking a question that depends on an open answer in the same round. After each round it prunes ruled-out branches, calls out **ungrillable** questions (such as interaction feel or layout taste) for prototyping rather than guessing, and ends with **Confirmed**, **Assumptions**, and **Open questions** (with blockers marked) ready to carry straight into a spec or planning step.
-- **`request_user_input` (`src/index.ts`)** — A thin, always-active Pi tool backed by `@pi-contrib/pi-tui` `v0.2.1` (`AskPanel` in the TUI with plain-dialog fallbacks in RPC mode). It supports `select`, `multiselect`, `confirm`, and `text` (single-line and `multiline`) fields across `"sequential"` and `"form"` layouts (1–10 questions per call), so `/skill:grill-me`, future planning/spec skills, other skills, and normal chat turns all share one interactive question UI. `secret` text inputs are intentionally omitted so credentials never land in tool results or session transcripts.
-- **Boundaries** — Read-only discipline during `/skill:grill-me` is an instruction in [`skills/grill-me/SKILL.md`](./skills/grill-me/SKILL.md), **not** an enforced `tool_call` block. The extension intentionally carries no workflow state, slash commands, or tool-blocking hooks.
+- **`/skill:plan` (`skills/plan/SKILL.md`)** — A user-invoked (`disable-model-invocation: true`), read-only planning skill. It synthesizes what the conversation already settled (such as a `/skill:grill-me` summary), explores the workspace itself, and asks only the targeted clarifications needed for a credible plan. It picks the highest existing **test seam**, then presents an adaptive implementation plan **in chat** — no file or issue — pairing each meaningful change with a concrete **Verify:** step and separating **Confirmed** decisions, **Assumptions**, and **Open questions** (blockers marked). It then stops; implementation needs a separate request.
+- **`request_user_input` (`src/index.ts`)** — A thin, always-active Pi tool backed by `@pi-contrib/pi-tui` `v0.2.1` (`AskPanel` in the TUI with plain-dialog fallbacks in RPC mode). It supports `select`, `multiselect`, `confirm`, and `text` (single-line and `multiline`) fields across `"sequential"` and `"form"` layouts (1–10 questions per call), so `/skill:grill-me`, `/skill:plan`, other skills, and normal chat turns all share one interactive question UI. `secret` text inputs are intentionally omitted so credentials never land in tool results or session transcripts.
+- **Boundaries** — Read-only discipline during `/skill:grill-me` and `/skill:plan` is an instruction in each `SKILL.md`, **not** an enforced `tool_call` block. The extension intentionally carries no workflow state, slash commands, or tool-blocking hooks.
 
 ## Requirements
 
@@ -40,11 +41,13 @@ For a reproducible install, append a release tag (for GitHub) or a version (for 
 /skill:grill-me Should the cache be per-user or global?
 /skill:grill-me Define pi-fusion’s fallback when its classifier times out
 /skill:grill-me
+/skill:plan Add a per-tier classifier timeout to pi-fusion
+/skill:plan
 ```
 
-With no topic, `/skill:grill-me` uses the current conversation when its subject is clear, or asks what you want to work through in an empty session. Because `disable-model-invocation: true` is set, the agent will not trigger `/skill:grill-me` on its own.
+With no topic, `/skill:grill-me` uses the current conversation when its subject is clear, or asks what you want to work through in an empty session. Likewise, `/skill:plan` with no argument plans the goal the conversation already settled (for example, right after `/skill:grill-me`), or asks what to plan. Because both skills set `disable-model-invocation: true`, the agent will not trigger them on its own.
 
-Outside `/skill:grill-me`, `request_user_input` stays available whenever Pi needs structured input (such as a multi-field `"form"` to gather preferences).
+Outside these skills, `request_user_input` stays available whenever Pi needs structured input (such as a multi-field `"form"` to gather preferences).
 
 ### Answering questions
 
@@ -103,6 +106,8 @@ Round 2 recomputes the tree from your answers:
 
 When the frontier is empty — or after choosing **Finish interview** — the model outputs **Confirmed**, **Assumptions**, and **Open questions** (flagging any ungrillable choices that need a prototype and marking blockers **(blocking)**), ready to hand straight into a spec or planning step in the same conversation.
 
+Running `/skill:plan` next turns those decisions into a read-only implementation plan in chat: ordered changes with a **Verify:** step each, the chosen test seams, and the remaining assumptions and blockers. It stops there; ask separately to implement it.
+
 ## Development
 
 Use Node.js 22 locally or enter the Nix dev shell with `nix develop`:
@@ -123,4 +128,4 @@ Release Please opens release PRs from conventional commits on `main`. Merging on
 
 ## License
 
-MIT. The `/skill:grill-me` instructions draw on Matt Pocock's [grill-me](https://github.com/mattpocock/skills/blob/main/docs/productivity/grill-me.md) and [grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md) skills (frontier rounds over a design tree, facts vs. decisions, ungrillable questions) and Superpowers' [brainstorming](https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md) skill, and follow Antigravity's [`/grill-me`](https://antigravity.google/docs/commands/grill-me/) naming. Interactive questions use [pi-contrib/pi-tui](https://github.com/pi-contrib/pi-tui).
+MIT. The `/skill:grill-me` instructions draw on Matt Pocock's [grill-me](https://github.com/mattpocock/skills/blob/main/docs/productivity/grill-me.md) and [grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md) skills (frontier rounds over a design tree, facts vs. decisions, ungrillable questions) and Superpowers' [brainstorming](https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md) skill, and follow Antigravity's [`/grill-me`](https://antigravity.google/docs/commands/grill-me/) naming. The `/skill:plan` instructions borrow synthesis and test-seam guidance from Matt Pocock's `to-spec` skill and take cues from Antigravity's [`/plan`](https://antigravity.google/docs/plan/). Interactive questions use [pi-contrib/pi-tui](https://github.com/pi-contrib/pi-tui).
