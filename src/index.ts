@@ -1,10 +1,10 @@
 /**
  * pi-spec — thin `request_user_input` Pi extension backed by `@pi-contrib/pi-tui`.
  *
- * Ships alongside `./skills/grill-me` and `./skills/plan` so `/skill:grill-me`
- * interviews, `/skill:plan` clarifications, other skills, and regular Pi turns can ask
- * structured questions through Pi's interactive TUI panel (with plain-dialog
- * RPC fallback).
+ * Ships alongside `./skills/grill-me`, `./skills/plan`, and `./skills/implement` so
+ * `/skill:grill-me` interviews, `/skill:plan` clarifications, `/skill:implement`
+ * blocker resolution, other skills, and regular Pi turns can ask structured questions
+ * through Pi's interactive TUI panel (with plain-dialog RPC fallback).
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
@@ -46,7 +46,7 @@ export default function piSpec(pi: ExtensionAPI): void {
     promptSnippet:
       "Ask the user structured questions in Pi's interactive panel",
     promptGuidelines: [
-      `Use ${ASK_TOOL} when gathering structured choices, clarifying blocking gaps in /skill:plan, or running a /skill:grill-me interview (during /skill:grill-me, pass each frontier round's independent questions in one call and pass finishLabel: "Finish interview" from the second round onward).`,
+      `Use ${ASK_TOOL} when gathering structured choices, clarifying blocking gaps in /skill:plan, resolving blockers in /skill:implement, or running a /skill:grill-me interview (during /skill:grill-me, pass each frontier round's independent questions in one call and pass finishLabel: "Finish interview" from the second round onward).`,
       'Choose the best field type: "select" (mutually exclusive choices, recommended first), "multiselect" (multiple choices), "confirm" (yes/no), or "text" (open-ended; set multiline: true for longer input).',
       `Never use ${ASK_TOOL} to ask for passwords, API keys, or secrets.`,
     ],

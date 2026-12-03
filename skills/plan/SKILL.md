@@ -45,4 +45,4 @@ Deliver the implementation plan directly in chat (never write a file). Keep the 
 - **Assumptions** — inferred defaults the implementer should confirm if wrong.
 - **Open questions** — unresolved or skipped items; mark anything that must be settled before implementation **(blocking)**.
 
-Omit empty sections (for instance, omit **Assumptions** or **Open questions** when nothing is assumed or open). End with one line stating that no files were changed and waiting for a separate request to implement or revise the plan.
+Omit empty sections (for instance, omit **Assumptions** or **Open questions** when nothing is assumed or open). End with one line stating that no files were changed and waiting for a separate request (such as `/skill:implement`) to implement or revise the plan.

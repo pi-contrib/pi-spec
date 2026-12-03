@@ -1,7 +1,7 @@
 {
   "name": "@pi-contrib/pi-spec",
   "version": "0.2.0",
-  "description": "Design interviews, planning skills, and interactive request_user_input questions for Pi",
+  "description": "Design interviews, planning, implementation skills, and interactive request_user_input questions for Pi",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -18,12 +18,14 @@
     "spec",
     "grill-me",
     "plan",
+    "implement",
     "interview"
   ],
   "files": [
     "src/*.ts",
     "skills/grill-me/SKILL.md",
     "skills/plan/SKILL.md",
+    "skills/implement/SKILL.md",
     "CHANGELOG.md"
   ],
   "pi": {
@@ -32,7 +34,8 @@
     ],
     "skills": [
       "./skills/grill-me",
-      "./skills/plan"
+      "./skills/plan",
+      "./skills/implement"
     ]
   },
   "publishConfig": {
