@@ -1,0 +1,59 @@
+{
+  "name": "@pi-contrib/pi-spec",
+  "version": "0.0.0",
+  "description": "Design interviews, planning skills, and interactive request_user_input questions for Pi",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pi-contrib/pi-spec.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "pi-skill",
+    "spec",
+    "grill-me",
+    "plan",
+    "interview"
+  ],
+  "files": [
+    "src/*.ts",
+    "skills/grill-me/SKILL.md",
+    "CHANGELOG.md"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "skills": [
+      "./skills/grill-me"
+    ]
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "lint": "biome check src test biome.json package.json tsconfig.json",
+    "format": "biome check --write src test biome.json package.json tsconfig.json",
+    "test": "node --experimental-strip-types --test 'test/*.test.ts'"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.6.1",
+    "@earendil-works/pi-tui": "^1.6.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@earendil-works/pi-coding-agent": "1.6.1",
+    "@earendil-works/pi-tui": "1.6.1",
+    "@types/node": "^22",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@pi-contrib/pi-tui": "github:pi-contrib/pi-tui#v0.2.0"
+  }
+}
