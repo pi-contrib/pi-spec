@@ -4,7 +4,7 @@ import {
   defineQuestions,
   type QuestionSchema,
   type QuestionSet,
-  q,
+  question,
   type SelectOption,
   splitRecommended,
 } from "@pi-contrib/pi-tui";
@@ -341,7 +341,7 @@ export function buildRequest(
         const otherPlaceholder = clean(item.otherPlaceholder);
         entries.push([
           id,
-          q.select({
+          question.select({
             ...common,
             options: toSelectOptions(options),
             allowOther,
@@ -405,7 +405,7 @@ export function buildRequest(
         const otherPlaceholder = clean(item.otherPlaceholder);
         entries.push([
           id,
-          q.multiselect({
+          question.multiselect({
             ...common,
             options: toSelectOptions(options),
             allowOther,
@@ -435,7 +435,7 @@ export function buildRequest(
         const noLabel = clean(item.noLabel);
         entries.push([
           id,
-          q.confirm({
+          question.confirm({
             ...common,
             ...(yesLabel ? { yesLabel } : {}),
             ...(noLabel ? { noLabel } : {}),
@@ -462,7 +462,7 @@ export function buildRequest(
         // `secret` is intentionally never forwarded so masked values cannot enter tool transcripts.
         entries.push([
           id,
-          q.text({
+          question.text({
             ...common,
             multiline,
             ...(placeholder ? { placeholder } : {}),

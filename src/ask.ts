@@ -1,5 +1,9 @@
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { type AskResult, ask, type FieldMeta } from "@pi-contrib/pi-tui";
+import {
+  type AskResult,
+  askQuestions,
+  type FieldMeta,
+} from "@pi-contrib/pi-tui";
 import type { NormalizedField, NormalizedRequest } from "./schema.ts";
 
 export type PromptUi = "panel" | "dialog";
@@ -28,7 +32,7 @@ export async function runRequest(
   const blockedMessage =
     request.title ?? request.fields[0]?.badge ?? "Waiting for user input";
 
-  const result = (await ask(ctx, request.questionSet, {
+  const result = (await askQuestions(ctx, request.questionSet, {
     layout: request.layout,
     ...(request.title ? { title: request.title } : {}),
     ...(request.description ? { description: request.description } : {}),
