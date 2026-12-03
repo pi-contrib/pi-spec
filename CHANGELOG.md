@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/pi-contrib/pi-spec/compare/v0.1.0...v0.2.0) (2026-12-03)
+
+
+### Features
+
+* add read-only plan skill ([#2](https://github.com/pi-contrib/pi-spec/issues/2)) ([0b78598](https://github.com/pi-contrib/pi-spec/commit/0b785989ee9a554869e0791ca976bcd99dbb192b))
+
 ## 0.1.0 (2026-12-03)
 
 
