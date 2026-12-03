@@ -1,49 +1,126 @@
 # Pi Spec
 
-A hybrid [Pi](https://pi.dev) package for pre-implementation design and planning workflows, combining:
+> Pre-implementation design interviews and structured questions for [Pi](https://pi.dev): `/skill:grill-me` sharpens any loose idea in frontier rounds, powered by a general-purpose `request_user_input` tool built on [pi-contrib/pi-tui](https://github.com/pi-contrib/pi-tui).
 
-- **`/skill:grill-me`** ([`skills/grill-me/SKILL.md`](./skills/grill-me/SKILL.md)) — a stateless, user-invoked (`disable-model-invocation: true`) frontier-round interview skill that sharpens any loose idea, design, or plan before writing a spec or code.
-- **`request_user_input`** ([`src/index.ts`](./src/index.ts)) — a thin, general-purpose Pi extension tool backed by [`@pi-contrib/pi-tui`](https://github.com/pi-contrib/pi-tui) `v0.2.0` (`AskPanel` in the TUI with plain-dialog fallbacks in RPC mode).
+[![CI](https://github.com/pi-contrib/pi-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/pi-contrib/pi-spec/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/pi-contrib/pi-spec)](https://github.com/pi-contrib/pi-spec/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Try it
+## How it works
 
-From this checkout:
+Pi Spec ships two pieces together in one package:
+
+- **`/skill:grill-me` (`skills/grill-me/SKILL.md`)** — A stateless, user-invoked (`disable-model-invocation: true`) interview skill that works on any subject (software architecture, product direction, writing, or business decisions) and needs no repository to run. When a workspace is relevant, the model looks up facts itself instead of asking you. It maps open decisions as a design tree and asks in **frontier rounds** — every currently-unblocked independent decision at once, never asking a question that depends on an open answer in the same round. After each round it prunes ruled-out branches, calls out **ungrillable** questions (such as interaction feel or layout taste) for prototyping rather than guessing, and ends with **Confirmed**, **Assumptions**, and **Open questions** (with blockers marked) ready to carry straight into a spec or planning step.
+- **`request_user_input` (`src/index.ts`)** — A thin, always-active Pi tool backed by `@pi-contrib/pi-tui` `v0.2.0` (`AskPanel` in the TUI with plain-dialog fallbacks in RPC mode). It supports `select`, `multiselect`, `confirm`, and `text` (single-line and `multiline`) fields across `"sequential"` and `"form"` layouts (1–10 questions per call), so `/skill:grill-me`, future planning/spec skills, other skills, and normal chat turns all share one interactive question UI. `secret` text inputs are intentionally omitted so credentials never land in tool results or session transcripts.
+- **Boundaries** — Read-only discipline during `/skill:grill-me` is an instruction in [`skills/grill-me/SKILL.md`](./skills/grill-me/SKILL.md), **not** an enforced `tool_call` block. The extension intentionally carries no workflow state, slash commands, or tool-blocking hooks.
+
+## Requirements
+
+- Pi 1.6.1 (the version checked in CI); Node.js 22+
+
+## Installation
+
+Install the latest code from GitHub without a registry login:
 
 ```sh
-pi -e .
+pi install git:github.com/pi-contrib/pi-spec
 ```
 
-Start a design interview:
+Or, after configuring npm authentication for `npm.pkg.github.com` and the `@pi-contrib` scope, install the latest release from GitHub Packages:
+
+```sh
+pi install npm:@pi-contrib/pi-spec
+```
+
+For a reproducible install, append a release tag (for GitHub) or a version (for npm). Restart Pi or run `/reload`.
+
+## Usage
 
 ```text
 /skill:grill-me Should the cache be per-user or global?
+/skill:grill-me Define pi-fusion’s fallback when its classifier times out
 /skill:grill-me
 ```
 
-`request_user_input` is always active once the package is loaded, so `/skill:grill-me`, future planning/spec skills, other skills, and normal chat turns can all present interactive questions through Pi's TUI panel without workflow or lifecycle boilerplate.
+With no topic, `/skill:grill-me` uses the current conversation when its subject is clear, or asks what you want to work through in an empty session. Because `disable-model-invocation: true` is set, the agent will not trigger `/skill:grill-me` on its own.
 
-## `request_user_input` capabilities
+Outside `/skill:grill-me`, `request_user_input` stays available whenever Pi needs structured input (such as a multi-field `"form"` to gather preferences).
 
-- **Field types**: `select` (single choice, recommendation normalized first), `multiselect` (multiple choices with optional `minSelections`/`maxSelections`), `confirm` (fast `y`/`n`), and `text` (single-line or `multiline: true`).
-- **Layouts**: `"sequential"` (default, one question per screen with back-navigation) or `"form"` (all questions on one scrollable screen) for 1–10 questions per call — matching `/skill:grill-me`'s frontier rounds natively.
-- **Controls**: `allowOther` defaults to `true` on `select`/`multiselect`, `allowSkip` defaults to `true`, `confirmCancel` is always enabled (`Esc` confirms before cancelling and stops the turn on user cancel), and callers can pass `finishLabel` (e.g. `"Finish interview"`) for early finish.
-- **No secrets**: `q.text({ secret: true })` is intentionally omitted because tool results are returned into the LLM context and session transcript.
-- **Graceful fallback**: in RPC mode, `@pi-contrib/pi-tui` falls back to Pi's native dialogs; in headless/print modes (`hasUI: false`), `request_user_input` reports `no-ui` so the model presents the pending question in chat instead of guessing.
+### Answering questions
 
-## Boundaries
+Questions appear in the bottom-docked `AskPanel` from [pi-contrib/pi-tui](https://github.com/pi-contrib/pi-tui):
 
-Read-only discipline during `/skill:grill-me` is an instruction in [`skills/grill-me/SKILL.md`](./skills/grill-me/SKILL.md), **not** an enforced `tool_call` block. The thin extension intentionally keeps zero workflow state or tool-blocking hooks.
+```text
+ Timeout fallback · 1 / 2
+
+ What should happen when the classifier times out?
+ src/fusion.ts choose() bounds routing by config.timeoutMs.
+ Example: A High task times out after 15 s.
+
+→ 1. Stop and report the timeout · recommended
+  2. Call a fallback model
+
+  Type something.
+  Skip
+  Finish interview
+
+ No provider contacted
+
+ ↑↓ move • Enter confirm • ← back • Esc cancel
+```
+
+- **Enter** confirms the highlighted choice (or advances focus on `"form"` screens; **Ctrl+Enter** / **Ctrl+S** submits a form). On `select`, the recommended option is normalized first and highlighted, with its trade-off shown below the list.
+- **Space** toggles options on `multiselect`; **y** / **n** + **Enter** answers `confirm`; **←** / **Shift+Tab** moves back to an earlier question in the round.
+- **Type something.** opens an inline editor (`Shift+Enter` adds a line). Your text is passed to the model verbatim.
+- **Skip** leaves the decision open and continues; the model lists it under **Open questions**.
+- **Finish interview** (shown from round 2 onward during `/skill:grill-me`) stops asking and summarizes what was settled so far.
+- **Esc** asks for confirmation before cancelling. Confirming cancels the prompt and stops the current turn without a summary.
+
+In RPC mode, the same questions fall back to Pi's native dialogs. Print and JSON modes (`hasUI: false`) cannot collect answers: `request_user_input` reports `no-ui` so the model states the pending questions in chat and stops instead of guessing.
+
+### Worked example
+
+```text
+/skill:grill-me Define pi-fusion’s fallback when its classifier times out
+```
+
+The model reads `choose()`, the timeout handling, and the routing tests, then opens round 1 with the root frontier decisions:
+
+```text
+Round 1 (2 independent frontier questions):
+  1. Timeout fallback — What should happen when the classifier times out?
+     → Run the default author · recommended
+       Stop and report the timeout
+  2. Timeout budget — Keep the 15 s classifier timeout or make it per-tier?
+     → Keep 15 s globally · recommended
+       Per-tier timeouts
+```
+
+Round 2 recomputes the tree from your answers:
+
+- Picking **Run the default author** opens the fallback-selection branch (which author/model to call, and whether Max still pins the strong author).
+- Picking **Stop and report the timeout** prunes the entire fallback branch and moves directly to edge cases (such as whether overrides that only need a tier pick also stop).
+
+When the frontier is empty — or after choosing **Finish interview** — the model outputs **Confirmed**, **Assumptions**, and **Open questions** (flagging any ungrillable choices that need a prototype and marking blockers **(blocking)**), ready to hand straight into a spec or planning step in the same conversation.
 
 ## Development
 
+Use Node.js 22 locally or enter the Nix dev shell with `nix develop`:
+
 ```sh
-npm install
-npm run check       # TypeScript strict check
-npm run lint        # Biome lint & format check
-npm test            # Node test suite (schema, AskPanel/RPC, extension)
-npm pack --dry-run  # Inspect package contents
+npm ci --ignore-scripts
+npm run check
+npm run lint
+npm test
+npm pack --dry-run
+nix flake check
+pi -e .
 ```
+
+Run `npm run format` to apply Biome formatting, import sorting, and safe lint fixes. The tests drive `buildRequest`, the `request_user_input` tool, and `@pi-contrib/pi-tui`'s `AskPanel` / RPC fallback with a fake Pi and simulated keystrokes, so they need neither a model nor a terminal.
+
+Release Please opens release PRs from conventional commits on `main`. Merging one updates the manifest and changelog, tags `vX.Y.Z`, creates a GitHub Release, and publishes `@pi-contrib/pi-spec` to GitHub Packages after CI passes. Configure Actions to create pull requests and allow `GITHUB_TOKEN` package publication in the organization.
 
 ## License
 
-MIT. The interview instructions borrow the decision-dependency technique from Matt Pocock's [grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md) skill.
+MIT. The `/skill:grill-me` instructions draw on Matt Pocock's [grill-me](https://github.com/mattpocock/skills/blob/main/docs/productivity/grill-me.md) and [grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md) skills (frontier rounds over a design tree, facts vs. decisions, ungrillable questions) and Superpowers' [brainstorming](https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md) skill, and follow Antigravity's [`/grill-me`](https://antigravity.google/docs/commands/grill-me/) naming. Interactive questions use [pi-contrib/pi-tui](https://github.com/pi-contrib/pi-tui).
