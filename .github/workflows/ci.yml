@@ -32,7 +32,10 @@ jobs:
             extensions: ['./src/index.ts'],
             skills: ['./skills/grill-me'],
           });
-          assert.match(skill, /^---\nname: grill-me\ndescription: .+\n---\n/);
+          assert.match(
+            skill,
+            /^---\nname: grill-me\ndescription: .+\ndisable-model-invocation: true\n---\n/,
+          );
           NODE
 
   release:

@@ -231,6 +231,9 @@ test("package manifest exports both extension and skill with valid SKILL.md fron
   });
   assert.ok(manifest.files?.includes("src/*.ts"));
   assert.ok(manifest.files?.includes("skills/grill-me/SKILL.md"));
-  assert.match(skill, /^---\nname: grill-me\ndescription: .+\n---\n/);
+  assert.match(
+    skill,
+    /^---\nname: grill-me\ndescription: .+\ndisable-model-invocation: true\n---\n/,
+  );
   assert.match(skill, /request_user_input/);
 });

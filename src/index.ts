@@ -46,7 +46,7 @@ export default function piSpec(pi: ExtensionAPI): void {
     promptSnippet:
       "Ask the user structured questions in Pi's interactive panel",
     promptGuidelines: [
-      `Use ${ASK_TOOL} when gathering structured choices or running a /skill:grill-me interview (during /skill:grill-me, pass one question per call and pass finishLabel: "Finish interview" from the second question onward).`,
+      `Use ${ASK_TOOL} when gathering structured choices or running a /skill:grill-me interview (during /skill:grill-me, pass each frontier round's independent questions in one call and pass finishLabel: "Finish interview" from the second round onward).`,
       'Choose the best field type: "select" (mutually exclusive choices, recommended first), "multiselect" (multiple choices), "confirm" (yes/no), or "text" (open-ended; set multiline: true for longer input).',
       `Never use ${ASK_TOOL} to ask for passwords, API keys, or secrets.`,
     ],
