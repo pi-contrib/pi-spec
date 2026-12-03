@@ -29,9 +29,9 @@ jobs:
           const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
           assert.deepEqual(manifest.pi, {
             extensions: ['./src/index.ts'],
-            skills: ['./skills/grill-me', './skills/plan'],
+            skills: ['./skills/grill-me', './skills/plan', './skills/implement'],
           });
-          for (const name of ['grill-me', 'plan']) {
+          for (const name of ['grill-me', 'plan', 'implement']) {
             const path = `skills/${name}/SKILL.md`;
             assert.ok(manifest.files?.includes(path), `expected ${path} in files`);
             const skill = readFileSync(path, 'utf8');

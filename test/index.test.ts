@@ -226,11 +226,11 @@ test("package manifest exports the extension and skills with valid SKILL.md fron
   assert.equal(manifest.name, "@pi-contrib/pi-spec");
   assert.deepEqual(manifest.pi, {
     extensions: ["./src/index.ts"],
-    skills: ["./skills/grill-me", "./skills/plan"],
+    skills: ["./skills/grill-me", "./skills/plan", "./skills/implement"],
   });
   assert.ok(manifest.files?.includes("src/*.ts"));
 
-  for (const name of ["grill-me", "plan"]) {
+  for (const name of ["grill-me", "plan", "implement"]) {
     const path = `skills/${name}/SKILL.md`;
     assert.ok(manifest.files?.includes(path), `expected ${path} in files`);
     const skill = readFileSync(path, "utf8");
@@ -249,4 +249,12 @@ test("package manifest exports the extension and skills with valid SKILL.md fron
   assert.match(planSkill, /\*\*Verify:\*\*/);
   assert.match(planSkill, /\(blocking\)/);
   assert.match(planSkill, /separate request/i);
+  assert.match(planSkill, /\/skill:implement/);
+
+  const implementSkill = readFileSync("skills/implement/SKILL.md", "utf8");
+  assert.match(implementSkill, /sequential/i);
+  assert.match(implementSkill, /uncommitted changes/i);
+  assert.match(implementSkill, /\*\*Verify:\*\*/);
+  assert.match(implementSkill, /git diff/);
+  assert.match(implementSkill, /### Implemented/);
 });
