@@ -1,6 +1,6 @@
 {
   "name": "@pi-contrib/pi-spec",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Design interviews, planning, implementation skills, and interactive request_user_input questions for Pi",
   "license": "MIT",
   "type": "module",
