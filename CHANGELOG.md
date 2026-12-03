@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/pi-contrib/pi-spec/compare/v0.2.0...v0.3.0) (2026-12-03)
+
+
+### Features
+
+* add /skill:implement for executing chat plans ([#4](https://github.com/pi-contrib/pi-spec/issues/4)) ([3ad4d63](https://github.com/pi-contrib/pi-spec/commit/3ad4d631e4f1848ae08670035ecb0a1367be4762))
+
 ## [0.2.0](https://github.com/pi-contrib/pi-spec/compare/v0.1.0...v0.2.0) (2026-12-03)
 
 
