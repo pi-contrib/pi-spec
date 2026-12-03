@@ -216,24 +216,37 @@ test("execute completes multi-question form and renders call & results", async (
   assert.match(expanded, /Yes/);
 });
 
-test("package manifest exports both extension and skill with valid SKILL.md frontmatter", () => {
+test("package manifest exports the extension and skills with valid SKILL.md frontmatter", () => {
   const manifest = JSON.parse(readFileSync("package.json", "utf8")) as {
     name?: string;
     pi?: { extensions?: string[]; skills?: string[] };
     files?: string[];
   };
-  const skill = readFileSync("skills/grill-me/SKILL.md", "utf8");
 
   assert.equal(manifest.name, "@pi-contrib/pi-spec");
   assert.deepEqual(manifest.pi, {
     extensions: ["./src/index.ts"],
-    skills: ["./skills/grill-me"],
+    skills: ["./skills/grill-me", "./skills/plan"],
   });
   assert.ok(manifest.files?.includes("src/*.ts"));
-  assert.ok(manifest.files?.includes("skills/grill-me/SKILL.md"));
-  assert.match(
-    skill,
-    /^---\nname: grill-me\ndescription: .+\ndisable-model-invocation: true\n---\n/,
-  );
-  assert.match(skill, /request_user_input/);
+
+  for (const name of ["grill-me", "plan"]) {
+    const path = `skills/${name}/SKILL.md`;
+    assert.ok(manifest.files?.includes(path), `expected ${path} in files`);
+    const skill = readFileSync(path, "utf8");
+    assert.match(
+      skill,
+      new RegExp(
+        `^---\\nname: ${name}\\ndescription: .+\\ndisable-model-invocation: true\\n---\\n`,
+      ),
+    );
+    assert.match(skill, /request_user_input/);
+  }
+
+  const planSkill = readFileSync("skills/plan/SKILL.md", "utf8");
+  assert.match(planSkill, /read-only/i);
+  assert.match(planSkill, /test seams?/i);
+  assert.match(planSkill, /\*\*Verify:\*\*/);
+  assert.match(planSkill, /\(blocking\)/);
+  assert.match(planSkill, /separate request/i);
 });
